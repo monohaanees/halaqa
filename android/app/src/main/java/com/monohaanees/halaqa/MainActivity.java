@@ -250,6 +250,23 @@ public class MainActivity extends Activity {
         }
     }
 
+    private long backAt = 0;
+
+    @Override
+    public void onBackPressed() {
+        if (wv == null) { super.onBackPressed(); return; }
+        wv.evaluateJavascript("(function(){try{return window.__back?window.__back():false}catch(e){return false}})()", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String v) {
+                if ("true".equals(v)) return;
+                long t = System.currentTimeMillis();
+                if (t - backAt < 2000) { finish(); return; }
+                backAt = t;
+                toast("اضغط رجوع مرة أخرى للخروج");
+            }
+        });
+    }
+
     class Bridge {
         @JavascriptInterface
         public void save(String name, String b64) { saveNow(name, b64); }
